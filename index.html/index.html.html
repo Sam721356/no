@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>『 ÄÑØÑ 』 | Creative Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Spline Integration v1.12.50 -->
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.50/build/spline-viewer.js"></script>
+
+    <style>
+        :root {
+            --bg-deep: #030303;
+            --accent-blue: #3b82f6;
+            --glass: rgba(8, 8, 8, 0.98);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-blur: blur(25px);
+        }
+
+        /* FIX: Hiding Spline Watermark and ensuring visibility */
+        spline-viewer::part(logo) { display: none !important; }
+        
+        .spline-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1; 
+            overflow: hidden;
+            background: var(--bg-deep);
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        spline-viewer {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* WATERMARK BLOCKER */
+        .watermark-blocker {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 220px;
+            height: 90px;
+            background: var(--bg-deep);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* TEXT CLARITY OVERLAY */
+        .hero-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(3,3,3,0.9) 0%, rgba(3,3,3,0.4) 60%, rgba(3,3,3,0) 100%);
+            z-index: 2;
+            pointer-events: none; 
+        }
+
+        /* BOOT SCREEN */
+        #step-boot {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-deep);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .anon-brand { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .anon-letter {
+            font-size: clamp(2.5rem, 10vw, 4rem); 
+            font-weight: 800; color: white; opacity: 0;
+            transform: translateY(15px); animation: letter-in 0.8s forwards;
+        }
+
+        @keyframes letter-in { to { opacity: 1; transform: translateY(0); } }
+        .anon-letter:nth-child(1) { animation-delay: 0.1s; }
+        .anon-letter:nth-child(2) { animation-delay: 0.2s; }
+        .anon-letter:nth-child(3) { animation-delay: 0.3s; }
+        .anon-letter:nth-child(4) { animation-delay: 0.4s; }
+
+        #boot-line { transition: width 2s ease-in-out; }
+
+        /* GLOBAL STYLES */
+        * { -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body { 
+            width: 100%; 
+            height: 100%; 
+            background: var(--bg-deep);
+            overflow: hidden; /* Preventing accidental scroll */
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* HERO CONTENT */
+        .hero-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0 clamp(24px, 10vw, 12%);
+            pointer-events: none; 
+        }
+
+        .hero-content {
+            pointer-events: auto;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .fluid-h1 {
+            font-size: clamp(3.2rem, 11vw, 8rem);
+            line-height: 0.95;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: #ffffff;
+            text-shadow: 0 0 50px rgba(0,0,0,1);
+        }
+
+        /* SIDEBAR */
+        #main-sidebar {
+            position: fixed;
+            top: 0; right: 0;
+            z-index: 200;
+            width: 100%;
+            max-width: 480px; 
+            height: 100vh;
+            background: var(--glass);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-left: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #main-sidebar.active { transform: translateX(0); }
+
+        .reveal {
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* BUTTONS & UI */
+        .btn-primary {
+            background: white; color: black; padding: 20px 40px;
+            border-radius: 18px; font-weight: 800; font-size: 17px;
+            transition: all 0.3s ease; display: inline-flex;
+            align-items: center; justify-content: center; gap: 12px;
+            border: none;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .btn-primary:hover { transform: translateY(-4px); background: #f8f8f8; }
+
+        .sidebar-toggle {
+            position: fixed; 
+            top: 35px; 
+            right: 35px; 
+            z-index: 150;
+            background: white; color: black;
+            border-radius: 16px;
+            padding: 14px 24px; font-size: 14px; font-weight: 800;
+            display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.6);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 24px 8px 10px;
+            border-radius: 999px;
+            background: rgba(0,0,0,0.85);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(20px);
+            margin-bottom: 45px;
+        }
+
+        .avatar-container {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            position: relative;
+            margin-right: 16px;
+            border: 2px solid var(--accent-blue);
+            overflow: hidden;
+            background: #111;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 18px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body>
+
+    <!-- BOOT LOADER -->
+    <div id="step-boot">
+        <div class="anon-brand">
+            <span class="anon-letter">Ä</span>
+            <span class="anon-letter">Ñ</span>
+            <span class="anon-letter">Ø</span>
+            <span class="anon-letter">Ñ</span>
+        </div>
+        <div class="mt-8 w-40 h-[1px] bg-white/10 relative overflow-hidden">
+            <div id="boot-line" class="absolute top-0 left-0 h-full bg-white w-0"></div>
+        </div>
+    </div>
+
+    <!-- FIXED 3D BACKGROUND -->
+    <div class="spline-wrapper" id="canvas-container">
+        <spline-viewer url="https://prod.spline.design/fHMDdzrQPq8ITO8e/scene.splinecode"></spline-viewer>
+    </div>
+
+    <!-- UI OVERLAYS -->
+    <div class="hero-overlay"></div>
+    <div class="watermark-blocker"></div>
+
+    <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <span id="toggle-text">Menu</span>
+        <svg width="20" height="14" viewBox="0 0 20 14" fill="none"><rect width="20" height="2.5" rx="1" fill="currentColor"/><rect y="6" width="20" height="2.5" rx="1" fill="currentColor"/><rect y="12" width="20" height="2.5" rx="1" fill="currentColor"/></svg>
+    </button>
+
+    <!-- MAIN CONTENT -->
+    <main class="hero-container">
+        <div class="hero-content reveal" id="hero-reveal">
+            <div class="status-pill">
+                <div class="avatar-container">
+                    <img src="https://i.ibb.co/6RC099pN/Screenshot-2026-02-05-205839.png" alt="Profile" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 right-0 w-3 h-3 bg-blue-500 rounded-full border-2 border-black"></div>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-white text-[12px] font-black tracking-widest uppercase">Online</span>
+                    <span class="text-white/50 text-[10px] font-bold">ÄÑØÑ PORTFOLIO v3.9</span>
+                </div>
+            </div>
+            
+            <h1 class="fluid-h1 mb-10">
+                Crafting <br>
+                <span class="text-white/20 italic">Digital Realities.</span>
+            </h1>
+            
+            <p class="text-white/80 text-xl md:text-3xl mb-14 max-w-2xl font-semibold leading-relaxed" style="text-shadow: 0 4px 20px rgba(0,0,0,0.8);">
+                High-end immersive environments & <br class="hidden md:block"> advanced web architecture.
+            </p>
+
+            <button onclick="toggleSidebar()" class="btn-primary group">
+                Start a Project
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </div>
+    </main>
+
+    <!-- CONTACT SIDEBAR -->
+    <aside id="main-sidebar">
+        <div class="p-10 border-b border-white/10 flex justify-between items-center bg-black/50">
+            <h2 class="text-2xl font-black italic tracking-tighter">ÄÑØÑ</h2>
+            <button onclick="toggleSidebar()" class="w-12 h-12 flex items-center justify-center rounded-xl bg-white/5 text-white/50 hover:text-white transition-all">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        
+        <div class="p-10">
+            <h3 class="text-blue-500 text-[11px] font-black uppercase tracking-[0.4em] mb-10">Secure Message</h3>
+            <form id="contact-form">
+                <input type="hidden" name="access_key" value="2af9a08d-52c9-439e-88c7-9ae245a507d6">
+                <input type="text" name="name" placeholder="Name / Organization" required class="form-input">
+                <input type="email" name="email" placeholder="email@address.com" required class="form-input">
+                <textarea name="message" placeholder="Describe the mission..." rows="4" required class="form-input resize-none"></textarea>
+                <button type="submit" id="submit-btn" class="btn-primary w-full mt-4">Initialize Signal</button>
+                <div id="form-result" class="mt-6 text-center text-sm font-bold"></div>
+            </form>
+        </div>
+
+        <div class="p-10 mt-auto border-t border-white/5 bg-black">
+            <p class="text-[10px] text-white/20 font-mono text-center tracking-widest uppercase">Core System Authorized // 2026</p>
+        </div>
+    </aside>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('main-sidebar');
+            const isActive = sidebar.classList.toggle('active');
+            document.getElementById('toggle-text').textContent = isActive ? "Close" : "Menu";
+            // No body overflow change to keep 3D stable
+        }
+
+        window.addEventListener('load', () => {
+            const bootLine = document.getElementById('boot-line');
+            const bootScreen = document.getElementById('step-boot');
+            const hero = document.getElementById('hero-reveal');
+            const spline = document.querySelector('spline-viewer');
+
+            // Set loading bar to 100%
+            bootLine.style.width = '100%';
+            
+            // Wait for a short duration to ensure Spline is actually rendering
+            setTimeout(() => {
+                bootScreen.style.opacity = '0';
+                setTimeout(() => {
+                    bootScreen.style.display = 'none';
+                    hero.classList.add('active');
+                    
+                    // Force a resize event to ensure Spline viewer calculates dimensions correctly
+                    window.dispatchEvent(new Event('resize'));
+                }, 800);
+            }, 2200);
+        });
+
+        // Anti-Disappear Check: Ensure the wrapper doesn't lose visibility
+        setInterval(() => {
+            const wrapper = document.getElementById('canvas-container');
+            if (wrapper && wrapper.style.display === 'none') {
+                wrapper.style.display = 'block';
+            }
+        }, 1000);
+
+        const form = document.getElementById('contact-form');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const res = document.getElementById('form-result');
+            btn.textContent = "Negotiating...";
+            
+            fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.fromEntries(new FormData(form)))
+            }).then(() => {
+                res.style.color = "#22c55e";
+                res.textContent = "SIGNAL ESTABLISHED.";
+                form.reset();
+                btn.textContent = "Signal Sent";
+            });
+        });
+    </script>
+</body>
+</html>
